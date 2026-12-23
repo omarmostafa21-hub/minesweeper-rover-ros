@@ -1,6 +1,6 @@
 # 6WD Minesweeper Rover: ROS & Embedded Control System
 
-![The rover at the competition](docs/photos/01-rover.jpg)
+<img src="docs/photos/01-rover.jpg" width="430" alt="The rover at the competition">
 
 An autonomous and teleoperated 6WD minesweeper rover built on ROS Noetic. An Arduino Mega 2560 runs the hardware layer (Cytron motor drivers, six wheel encoders, MPU-6500 IMU) and talks to ROS over `rosserial`; the ROS side handles odometry, mine mapping and a live 19x19 arena view.
 
@@ -95,11 +95,11 @@ roslaunch minesweeper_core arena_live.launch
 
 | | |
 | --- | --- |
-| ![Best Innovative Award](docs/photos/02-award.jpg) | ![The team with the rover](docs/photos/03-team.jpg) |
+| <img src="docs/photos/02-award.jpg" width="320" alt="Best Innovative Award"> | <img src="docs/photos/03-team.jpg" width="440" alt="The team with the rover"> |
 | The Best Innovative Award, team Al-Siddiq HTI. | The team with the rover after the run. |
-| ![Testing outdoors](docs/photos/04-testing.jpg) | ![The team after the award](docs/photos/team-celebrating.gif) |
+| <img src="docs/photos/04-testing.jpg" width="320" alt="Testing outdoors"> | <img src="docs/photos/team-celebrating.gif" width="440" alt="The team after the award"> |
 | Testing the rover outdoors before a run. | The team after the award. |
 
-![On stage for the Special Awards](docs/photos/05-stage.jpg)
+<img src="docs/photos/05-stage.jpg" width="780" alt="On stage for the Special Awards">
 
 On stage for the Special Awards at the end of the competition.
