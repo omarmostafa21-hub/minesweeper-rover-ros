@@ -96,6 +96,10 @@ roslaunch minesweeper_core arena_live.launch
 | | |
 | --- | --- |
 | ![Best Innovative Award](docs/photos/02-award.jpg) | ![The team with the rover](docs/photos/03-team.jpg) |
-| The Best Innovative Award, team H.T.I. | The team with the rover after the run. |
+| The Best Innovative Award, team Al-Siddiq. | The team with the rover after the run. |
 | ![Testing outdoors](docs/photos/04-testing.jpg) | ![The team after the award](docs/photos/team-celebrating.gif) |
 | Testing the rover outdoors before a run. | The team after the award. |
+
+![On stage for the Special Awards](docs/photos/05-stage.jpg)
+
+On stage for the Special Awards at the end of the competition.
