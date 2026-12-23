@@ -4,7 +4,9 @@
 
 An autonomous and teleoperated 6WD minesweeper rover built on ROS Noetic. An Arduino Mega 2560 runs the hardware layer (Cytron motor drivers, six wheel encoders, MPU-6500 IMU) and talks to ROS over `rosserial`; the ROS side handles odometry, mine mapping and a live 19x19 arena view.
 
-Built for the Minesweepers competition arena. The rover won the **Best Innovative Award** at the competition, as team H.T.I.
+Built for the Minesweepers competition arena. The rover won the **Best Innovative Award** at the competition, as team Al-Siddiq.
+
+I wrote the software: the ROS nodes that read the wheel encoders and the IMU and turn them into odometry, the 19x19 arena view, the mine mapping, and the PS4 teleoperation that drives `/cmd_vel`.
 
 ## System specifications
 
