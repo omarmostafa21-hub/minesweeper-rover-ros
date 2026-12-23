@@ -1,33 +1,88 @@
-# 6WD Minesweeper Rover — ROS & Embedded Control System
+# 6WD Minesweeper Rover: ROS & Embedded Control System
 
-An autonomous and teleoperated 6WD Minesweeper rover running on ROS Noetic, integrated with Arduino Mega 2560, Cytron motor drivers, planetary geared encoders, and an MPU-6500 IMU for hybrid sensor fusion odometry.
+An autonomous and teleoperated 6WD minesweeper rover built on ROS Noetic. An Arduino Mega 2560 runs the hardware layer (Cytron motor drivers, six wheel encoders, MPU-6500 IMU) and talks to ROS over `rosserial`; the ROS side handles odometry, mine mapping and a live 19x19 arena view.
 
-## System Specifications
-- **Chassis:** 6WD Rocker-Bogie / Skid-Steer chassis
-- **Wheel Diameter:** 0.10 m (10 cm)
-- **Wheel Track (Base):** 0.52 m (52 cm)
-- **Motors:** PG45ZY Planetary Geared DC Motors (Reduction Ratio 19.2:1)
-- **Motor Drivers:** Cytron Motor Drivers (PWM + DIR control)
-- **Sensors:** 
-  - 6x Magnetic Hall Effect Encoders (Calibrated at 456 ticks/rev)
-  - MPU-6500 6-DOF IMU (I2C Address: `0x69`)
-- **Controller:** Arduino Mega 2560 connected via `rosserial`
+Built for the Minesweepers competition arena.
 
-## Key Architecture & Features
-- **Low-Level Motor Control:** Smooth acceleration limiting (Slew-rate filter) to protect gearboxes and prevent voltage drops.
-- **Robust Hardware Interfacing:** Noise-tolerant state-change polling for encoders and hardware timeout-protected I2C bus preventing communication deadlocks.
-- **Hybrid Sensor Fusion:** Decouples linear displacement (fused encoder ticks) from robot orientation (drift-filtered IMU yaw integration).
-- **Control Interface:** PS4 wireless controller teleoperation mapped to `/cmd_vel`.
-- **Live Visualization:** Real-time 19x19 arena coordinate tracking GUI.
+## System specifications
 
-## Running the Project
+| | |
+| --- | --- |
+| **Chassis** | 6WD rocker-bogie / skid-steer |
+| **Wheel diameter** | 0.10 m |
+| **Wheel track (base)** | 0.52 m |
+| **Motors** | PG45ZY planetary geared DC, 19.2:1 |
+| **Motor drivers** | Cytron (PWM + DIR) |
+| **Encoders** | 6x magnetic hall-effect, calibrated at 456 ticks/rev |
+| **IMU** | MPU-6500 6-DOF, I2C address `0x69` |
+| **Controller** | Arduino Mega 2560 over `rosserial`, 57600 baud |
 
-# 1. Attach Arduino to WSL2 (from Windows PowerShell)
+## How it works
+
+- **Low-level motor control**: slew-rate limiting on acceleration so the gearboxes are not shocked and the supply does not sag.
+- **Hardware interfacing**: noise-tolerant state-change polling on the encoders, and a timeout-protected I2C read so a stalled IMU cannot deadlock the main loop.
+- **Hybrid odometry**: linear displacement comes from fused encoder ticks, heading comes from drift-filtered IMU yaw integration. Skid-steer slip is the reason the two are kept separate instead of using plain differential-drive odometry.
+- **Teleoperation**: a PS4 controller mapped to `/cmd_vel`.
+- **Arena tracking**: a live matplotlib view of the 19x19 grid showing the rover's position, heading and visited cells, plus mine reports.
+
+## Repository layout
+
+| Path | What it is |
+| --- | --- |
+| `src/minesweeper_core/` | Main ROS package: nodes, launch files, arena map |
+| `src/minesweeper_core/scripts/wheel_odometry.py` | Encoder + IMU odometry, publishes `/odom` and the `odom` → `base_link` transform |
+| `src/minesweeper_core/scripts/odometry_node.py` | Odometry from the real robot's six encoders and IMU |
+| `src/minesweeper_core/scripts/arena_gui.py` | Live 19x19 arena GUI (position, path, visited cells) |
+| `src/minesweeper_core/scripts/grid_map_node.py` | Grid map and mine report node |
+| `src/minesweeper_core/scripts/live_grid_map_gui.py` | Interactive grid map GUI used on the real robot |
+| `src/minesweeper_core/scripts/teleop_ps4_node.py` | PS4 teleoperation to `/cmd_vel` |
+| `src/minesweeper_core/scripts/ps4_bridge_receiver.py` | Receives the PS4 bridge commands (Windows/WSL setup) |
+| `src/minesweeper_core/scripts/fake_arduino.py` | Simulated hardware layer for testing without the robot |
+| `src/minesweeper_core/launch/` | Launch files: arena GUI, real robot, keyboard teleop, display |
+| `src/minesweeper_core/maps/` | Arena map image and mine reports |
+| `src/odom_kinematics_calc/` | Velocity calculator: `/joint_states` → linear and angular velocity on `/odom_velocity` |
+
+## Requirements
+
+- Ubuntu 20.04, or WSL2 on Windows, with **ROS Noetic**
+- `rosserial`: `sudo apt install ros-noetic-rosserial-arduino ros-noetic-rosserial`
+- Python 3 with `numpy` and `matplotlib`
+- A PS4 controller over Bluetooth for teleoperation
+
+## Build
+
+```bash
+git clone https://github.com/omarmostafa21-hub/minesweeper-rover-ros.git ~/catkin_ws/src/minesweeper-rover-ros
+cd ~/catkin_ws
+catkin_make
+source devel/setup.bash
+```
+
+## Run on the real robot
+
+```bash
+# 1. Attach the Arduino to WSL2 (from Windows PowerShell)
 usbipd attach --wsl --busid <BUSID>
 
-# 2. Launch Serial Bridge (inside WSL)
+# 2. Serial bridge (inside WSL)
 sudo chmod 666 /dev/ttyACM0
 rosrun rosserial_python serial_node.py _port:=/dev/ttyACM0 _baud:=57600
 
-# 3. Launch Core Navigation & Teleop
+# 3. Odometry, mine mapping and the live arena GUI
+roslaunch minesweeper_core real_robot_keyboard.launch
+```
+
+Teleoperation on its own:
+
+```bash
 roslaunch minesweeper_core arena_live.launch
+```
+
+## Run without the robot
+
+`fake_arduino.py` publishes synthetic wheel ticks and IMU data on the same topics as the Arduino, so the odometry and GUI can be developed on a laptop:
+
+```bash
+rosrun minesweeper_core fake_arduino.py
+roslaunch minesweeper_core arena_live.launch
+```
